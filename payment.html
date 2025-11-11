@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Checkout</title>
+  <link rel="stylesheet" type="text/css" href="css/style.css">
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+
+  <section class="home">
+    <div class="content">
+      <h3>Thank you for shopping!</h3>
+
+      <!-- Optional: Remove if not using summary -->
+      <div id="order-summary" style="margin-bottom: 1rem;"></div>
+
+      <label for="amount">Enter Amount:</label>
+      <input type="number" id="amount" placeholder="Enter amount" required>
+
+      <button id="payButton" class="btn">Pay Now</button>
+
+      <div id="payment-message" style="margin-top: 1rem;"></div>
+
+
+      <a href="index.html" class="btn">Back to Home</a>
+    </div>
+  </section>
+
+  <script>
+    // Display cart summary if available
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const summaryElement = document.getElementById('order-summary');
+    let total = 0;
+
+    if (cart.length === 0) {
+      summaryElement.innerHTML = "<p>Items added to cart</p>";
+    } else {
+      let itemsHTML = cart.map(item => {
+        total += parseFloat(item.price);
+        return `<p>${item.name}: ₹${item.price}</p>`;
+      }).join('');
+      summaryElement.innerHTML = itemsHTML + `<p><strong>Total: ₹${total}</strong></p>`;
+    }
+
+    // Razorpay payment
+    document.getElementById('payButton').addEventListener('click', () => {
+      const amount = document.getElementById('amount').value;
+      const message = document.getElementById('payment-message');
+
+      if (!amount || amount <= 0) {
+        message.innerHTML = `<span style="color: red;">Please enter a valid amount.</span>`;
+        return;
+      }
+
+      const options = {
+        key: "rzp_test_zV6ywmAXxQElFa", // ✅ Your Razorpay Test Key
+        amount: amount * 100, // Razorpay uses paise
+        currency: "INR",
+        name: "Fish Store",
+        description: "Payment for Fish Purchase",
+        image: "images/favicon.png", // Optional
+        handler: function (response) {
+          message.innerHTML = `<span style="color: green;">Payment successful! Payment ID: ${response.razorpay_payment_id}</span>`;
+          localStorage.removeItem('cart');
+        },
+        prefill: {
+          name: "Krish Sartandel",
+          email: "krish@example.com",
+          contact: "9999999999"
+        },
+        theme: {
+          color: "#3399cc"
+        }
+      };
+
+      const rzp = new Razorpay(options);
+      rzp.open();
+    });
+  </script>
+
+</body>
+</html>
